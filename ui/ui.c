@@ -117,7 +117,7 @@ static int      s_mx, s_my;                  /* where the drag was at the last m
 #define LONG_MS       800u                   /* long press: rail buttons, memories */
 #define LONG_SPEC_MS  800u                   /* long press on the spectrum / waterfall: zoom */
 #define BATT_SHOW_MS  2000u                  /* battery tapped: voltage shown this long */
-static uint32_t s_batt_until;                /* show the voltage until this time (0 = no) */
+static uint8_t s_batt_v;                    /* show the voltage (0 = no) */
 
 /* draw cache: last text drawn per element */
 enum { E_NAV, E_FREQ, E_CHIPS, E_SLAB, E_SMETER, E_INFO, E_CLOCK, E_BAT, E_KNOB1, E_KNOB2, E_OUT, E_DOT, E_SNR, E_COUNT };
@@ -2932,8 +2932,7 @@ static void draw_nav(void)
 #define KB_H   44
 bool ui_batt_volts_shown(void)
 {
-    if (s_batt_until && (int32_t)(s_batt_until - ST->now_ms) <= 0) s_batt_until = 0;
-    return s_batt_until != 0;
+    return s_batt_v;
 }
 
 static void knob_jobs(char *l1, char *v1, char *p1, char *l2, char *v2, char *p2)   /* 16 bytes each */
@@ -3740,7 +3739,7 @@ static ui_action_t tap(int x, int y)
         return a;
     }
     if (x >= RAIL_X) {                                   /* the knob rail */
-        if (y >= 38 && y < 58) { s_batt_until = (ST->now_ms + BATT_SHOW_MS) | 1u; return a; }   /* battery: voltage */
+        if (y >= 38 && y < 58) { s_batt_v ^= 1u; return a; }   /* battery: voltage */
         if (y >= 266 && y < 294) { s_haptic = true; nr_step(); return a; }   /* noise reduction */
         return a;
     }
