@@ -10,7 +10,7 @@
 #include <stdbool.h>
 
 #ifndef ENC_COUNTS_PER_DETENT
-#define ENC_COUNTS_PER_DETENT 4
+#define ENC_COUNTS_PER_DETENT 2
 #endif
 
 typedef struct {
