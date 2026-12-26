@@ -3,6 +3,7 @@
 #include "fft/kiss_fftr.h"
 #include <math.h>
 #include <string.h>
+#include <cmsis_gcc.h>
 #if defined(__ARM_FEATURE_DSP)
 #include <arm_acle.h>
 #endif
@@ -112,8 +113,8 @@ static void linear(const cnr_lin_t *L, const float *x, float *y)
         for (int g = 0; g < n4 / 4; ++g) {
             uint32_t wv;
             memcpy(&wv, w + 4 * g, 4);
-            acc = __smlad(__sxtb16(wv), P[2 * g], acc);
-            acc = __smlad(__sxtb16((wv >> 8) | (wv << 24)), P[2 * g + 1], acc);
+            acc = __SMLAD(__SXTB16(wv), P[2 * g], acc);
+            acc = __SMLAD(__SXTB16((wv >> 8) | (wv << 24)), P[2 * g + 1], acc);
         }
 #else
         for (int c = 0; c < n4; ++c) acc += w[c] * xq[c];
