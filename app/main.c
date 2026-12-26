@@ -3065,7 +3065,8 @@ static void console_request(int rc, int32_t ra, int32_t ra2)
         rtt_printf("%s\n> ", ok ? "" : " (bus error)");
         return; }
     case CMD_MODE: { static const uint8_t M[7] = { DM_AM, DM_USB, DM_LSB, DM_NFM, DM_WFM, DM_CW, DM_SAM }; s_set.mode = M[ra]; break; }
-    case CMD_DEC:                                    /* "dec rs41|imet|c50": SONDE with its type (console.c) */
+    case CMD_DEC:
+        {                                    /* "dec rs41|imet|c50": SONDE with its type (console.c) */
         _Static_assert(DEC_SONDE == 6, "console.c names SONDE by number");
         _Static_assert(DEC_CW == 1, "console.c names CW by number");
         s_set.decoder = (uint8_t)(ra & 0xFF);
@@ -3073,6 +3074,7 @@ static void console_request(int rc, int32_t ra, int32_t ra2)
         _Static_assert(DEC_RTTY == 2, "console.c names RTTY by number");
         if ((ra >> 16) && s_set.decoder == DEC_CW) s_set.cw_deep = (uint8_t)((ra >> 16) - 1);
         if ((ra >> 16) && s_set.decoder == DEC_RTTY) s_set.rtty_deep = (uint8_t)((ra >> 16) - 1);
+        }
         break;
     case CMD_MYCALL: {
         uint32_t a[2] = { (uint32_t)ra, (uint32_t)ra2 };
