@@ -46,6 +46,8 @@ typedef struct {                   /* live values the UI shows (owned by the app
     bool     audio_scope;          /* FT8/FT4: the spectrum is the audio, 0 Hz at column 0 (centre_hz = mid-span) */
     const char *decoder_name;      /* label on the MODE-menu decoder tile */
     uint32_t now_ms;
+    bool     rds_valid;
+    uint16_t  rds_pi;
     char     rds_ps[9];            /* WFM: RDS station name, "" if none */
     char     rds_rt[65];           /* WFM: RDS RadioText */
 } ui_status_t;
