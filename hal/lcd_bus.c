@@ -18,13 +18,13 @@ static void gpio_af(GPIO_TypeDef *p, uint32_t pin, uint32_t af)
 {
     p->AFR[pin >> 3] = (p->AFR[pin >> 3] & ~(0xfu << ((pin & 7) * 4))) | (af << ((pin & 7) * 4));
     p->MODER = (p->MODER & ~(3u << (2 * pin))) | (2u << (2 * pin));
-    p->OSPEEDR |= 3u << (2 * pin);
+    p->OSPEEDR |= 1u << (2 * pin);
 }
 static void gpio_out(GPIO_TypeDef *p, uint32_t pin, bool v)
 {
     p->BSRR = v ? (1u << pin) : (1u << (pin + 16));
     p->MODER = (p->MODER & ~(3u << (2 * pin))) | (1u << (2 * pin));
-    p->OSPEEDR |= 3u << (2 * pin);
+    p->OSPEEDR |= 1u << (2 * pin);
 }
 
 void lcd_bus_init(void)
