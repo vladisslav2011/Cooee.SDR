@@ -87,7 +87,7 @@ static void goertzel_setup(cw_rx_t *rx)
 /* ---- public setup ------------------------------------------------------- */
 void cw_rx_default_cfg(cw_rx_cfg_t *c)
 {
-    c->sample_rate  = 16000;
+    c->sample_rate  = 20000;
     c->pitch_hz     = 700.0f;
     c->auto_pitch   = false;
     c->search_lo_hz = 300.0f;

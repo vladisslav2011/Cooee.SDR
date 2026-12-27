@@ -61,7 +61,7 @@ struct aprs_rx {
 void aprs_rx_default_cfg(aprs_rx_cfg_t *c)
 {
     memset(c, 0, sizeof *c);
-    c->sample_rate = 16000;
+    c->sample_rate = 20000;
     c->baud = 1200;
     c->mark_hz = 1200.0f;
     c->space_hz = 2200.0f;

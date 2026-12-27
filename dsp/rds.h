@@ -23,16 +23,16 @@
 #include <stdint.h>
 #include <stddef.h>
 
-#define RDS_FS_IN       160000
-#define RDS_DECIM       10                       /* -> 16 kHz complex */
+#define RDS_FS_IN       200000
+#define RDS_DECIM       20                       /* -> 10 kHz complex */
 #define RDS_FIR_MAX     48                       /* >= RDSF_TAPS (filters_gen.h) */
-#define RDS_RING        32                       /* complex 16 kHz history, power of 2 */
+#define RDS_RING        32                       /* complex 10 kHz history, power of 2 */
 
 typedef struct { float re, im; } rds_cf32;
 
 typedef struct {
     /* --- demodulator --- */
-    float    lo_re[160], lo_im[160]; int lo_pos;  /* 57 kHz LO, conj, one period of 160 */
+    float    lo_re[200], lo_im[200]; int lo_pos;  /* 57 kHz LO, conj, one period of 100 */
     rds_cf32 fh[2 * RDS_FIR_MAX]; int f_pos, f_phase;
     rds_cf32 ring[RDS_RING]; uint32_t r_pos;
     float    bclk;                                /* bit clock phase, bits */

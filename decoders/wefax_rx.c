@@ -5,8 +5,8 @@
 #include <string.h>
 
 #define TWO_PI 6.28318530718f
-#define FS8    8000                          /* discriminator rate */
-#define TBLK   2000                          /* tone block: 0.25 s */
+#define FS8    10000                          /* discriminator rate */
+#define TBLK   2500                          /* tone block: 0.25 s */
 #define TRUN   6                             /* blocks in a row: 1.5 s */
 
 static const float TONES[3] = { 300.0f, 450.0f, 675.0f };
@@ -19,7 +19,7 @@ const char *wefax_state_name(wefax_state_t s)
 
 void wefax_rx_default_cfg(wefax_rx_cfg_t *c)
 {
-    c->sample_rate = 16000;
+    c->sample_rate = 20000;
     c->center_hz = 1900.0f;
     c->deviation_hz = 400.0f;
     c->lpm = 120.0f;

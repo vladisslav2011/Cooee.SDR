@@ -11,8 +11,8 @@
 _Static_assert(RDSF_TAPS <= RDS_FIR_MAX, "RDS FIR history too small");
 
 #define RDS_POLY   0x5B9u                 /* g(x) = x^10+x^8+x^7+x^5+x^4+x^3+1 */
-#define BSTEP      (1187.5f / 16000.0f)   /* bit clock advance per 16 kHz sample (= 19/256) */
-#define HALF       7                      /* half a bit at 16 kHz: 6.74 samples, rounded */
+#define BSTEP      (1187.5f / 10000.0f)   /* bit clock advance per 10 kHz sample (= 19/256) */
+#define HALF       4                      /* half a bit at 10 kHz: 4.21 samples, rounded */
 
 static const uint16_t k_offset[5] = { 0x0FC, 0x198, 0x168, 0x350, 0x1B4 };  /* A B C C' D */
 static const int      k_off_pos[5] = { 0, 1, 2, 2, 3 };
@@ -54,7 +54,7 @@ void rds_reset(rds_t *s)
 
 void rds_init(rds_t *s)
 {
-    for (int k = 0; k < 160; ++k) {               /* 57 kHz * 160 / 160 kHz = 57 whole cycles */
+    for (int k = 0; k < 200; ++k) {               /* 57 kHz * 200 / 200 kHz = 57 whole cycles */
         double ph = 2.0 * M_PI * 57000.0 * k / RDS_FS_IN;
         s->lo_re[k] = (float)cos(ph);
         s->lo_im[k] = (float)-sin(ph);
@@ -265,7 +265,7 @@ void rds_process(rds_t *s, const float *mpx, size_t n)
     for (size_t i = 0; i < n; ++i) {
         float x = mpx[i];
         rds_cf32 v = { x * s->lo_re[s->lo_pos], x * s->lo_im[s->lo_pos] };
-        if (++s->lo_pos == 160) s->lo_pos = 0;
+        if (++s->lo_pos == 200) s->lo_pos = 0;
         s->f_pos = (s->f_pos == 0) ? RDSF_TAPS - 1 : s->f_pos - 1;
         s->fh[s->f_pos] = v;
         s->fh[s->f_pos + RDSF_TAPS] = v;

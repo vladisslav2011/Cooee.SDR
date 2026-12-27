@@ -10,7 +10,7 @@
 #define M_PI 3.14159265358979323846
 #endif
 
-#define FS 32000.0f
+#define FS 40000.0f
 #define BUF 64
 
 struct imet_rx {

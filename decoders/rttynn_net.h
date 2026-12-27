@@ -40,7 +40,7 @@
 #define RTTYNN_NBINS   25
 #define RTTYNN_NCLS    33
 #define RTTYNN_BLANK   32
-#define RTTYNN_FS      16000      /* audio rate in */
+#define RTTYNN_FS      20000      /* audio rate in */
 #define RTTYNN_FRAME_S 0.0075f    /* seconds per input frame */
 
 /* half float (the M7 converts in one instruction; the firmware builds

@@ -24,7 +24,7 @@ static const float k_baud[] = { 45.45f, 50, 75, 100 };
 void rtty_auto_default_cfg(rtty_auto_cfg_t *c)
 {
     memset(c, 0, sizeof *c);
-    c->sample_rate = 16000;
+    c->sample_rate = 20000;
     c->fmin_hz = 200; c->fmax_hz = 3000;
     c->baud = 0; c->shift_hz = 0;
     c->centre_hz = 2210;

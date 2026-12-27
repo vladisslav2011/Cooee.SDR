@@ -7,7 +7,7 @@
 #include <string.h>
 #include <math.h>
 
-#define WIDE_FS     160000
+#define WIDE_FS     200000
 #define MAXP        640                   /* pulses kept per packet */
 #define END_US      15000u                /* a gap this long ends the packet */
 #define MAXMARK_US  12000u                /* a carrier on longer than this is not OOK */

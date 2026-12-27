@@ -16,7 +16,7 @@ _Static_assert(WFM2_TAPS <= RX_WFM2_MAX, "w2 history too small");
 #define AN_LEN (RX_AN_TAPS + RX_AN_DELAY)
 
 #define WFM_SCALE  ((float)(RX_FS_IN / (2.0 * M_PI * 75000.0)))   /* rad/sample -> 75 kHz units */
-#define NFM_SCALE  ((float)(32000.0 / (2.0 * M_PI * 5000.0)))     /* rad/sample -> 5 kHz units */
+#define NFM_SCALE  ((float)(40000.0 / (2.0 * M_PI * 5000.0)))     /* rad/sample -> 5 kHz units */
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -131,7 +131,7 @@ void rx_design_mode(rx_modecfg_t *m, rx_mode_t mode, float lo, float hi)
     case RX_MODE_NFM: {
         hi = clampf(hi, 2500.0f, 8000.0f);
         lo = clampf(lo, 0.0f, 1000.0f);
-        design_bandpass(m, 32000.0, 0.0, hi, 1500.0);          /* real taps (centre 0) */
+        design_bandpass(m, 40000.0, 0.0, hi, 1500.0);          /* real taps (centre 0) */
         m->lpf_on = 1;
         m->lpf = bq_design(BQ_LP, 3000.0, 0.70710678);
         /* 750 us de-emphasis (one pole); output 0.5 for a 1 kHz tone at 5 kHz deviation */
@@ -401,7 +401,7 @@ static inline float audio_post(rx_t *rx, const rx_notchcfg_t *nc, float a)
     return a;
 }
 
-/* WFM, one 160 kHz sample; returns 1 with L/R set when a 16 kHz sample is ready. */
+/* WFM, one 200 kHz sample; returns 1 with L/R set when a 20 kHz sample is ready. */
 static inline int wfm160(rx_t *rx, float xr, float xi, float *l, float *r)
 {
     rx->lvl_acc += xr * xr + xi * xi; rx->lvl_n++;

@@ -63,7 +63,7 @@ static void fft_init(void)
 
 void deepcw_rx_default_cfg(deepcw_rx_cfg_t *c)
 {
-    c->sample_rate = 16000;
+    c->sample_rate = 20000;
     c->search_lo_hz = 300.0f;
     c->search_hi_hz = 1200.0f;
     c->max_seconds = 10.0f;

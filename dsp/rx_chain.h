@@ -38,8 +38,8 @@
 #include <stddef.h>
 #include "rds.h"
 
-#define RX_FS_IN        160000
-#define RX_FS_OUT       16000
+#define RX_FS_IN        200000
+#define RX_FS_OUT       20000
 #define RX_DECIM        (RX_FS_IN / RX_FS_OUT)   /* 10 */
 #define RX_DEMOD_MAXTAPS 255                     /* odd */
 #define RX_WFM1_MAX     32                       /* >= WFM1_TAPS */

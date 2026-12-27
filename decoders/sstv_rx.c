@@ -16,8 +16,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define FS_IN    16000
-#define FS       8000                    /* internal rate */
+#define FS_IN    20000
+#define FS       10000                    /* internal rate */
 #define SPMS     8.0f                    /* 8 kHz samples per ms */
 #define RING     16384                   /* frequency ring, 2.05 s at 8 kHz */
 #define RMASK    (RING - 1)

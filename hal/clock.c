@@ -53,7 +53,7 @@ static bool plls_start(uint32_t src, uint32_t m, uint32_t n1)
                   | ((8u - 1u) << RCC_PLL1DIVR_Q1_Pos) | ((2u - 1u) << RCC_PLL1DIVR_R1_Pos);
     RCC->PLL1FRACR = 0;
     /* PLL2: 2 MHz * 512 / 25 = 40.96 MHz = 256 * 160 kHz (VCO 1024 MHz, as stock) */
-    RCC->PLL2DIVR = ((512u - 1u) << RCC_PLL2DIVR_N2_Pos) | ((25u - 1u) << RCC_PLL2DIVR_P2_Pos)
+    RCC->PLL2DIVR = ((512u - 1u) << RCC_PLL2DIVR_N2_Pos) | ((20u - 1u) << RCC_PLL2DIVR_P2_Pos)
                   | ((2u - 1u) << RCC_PLL2DIVR_Q2_Pos) | ((2u - 1u) << RCC_PLL2DIVR_R2_Pos);
     RCC->PLL2FRACR = 0;
     RCC->CR |= RCC_CR_PLL1ON | RCC_CR_PLL2ON;

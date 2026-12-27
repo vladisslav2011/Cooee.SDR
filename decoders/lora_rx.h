@@ -52,7 +52,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define LORA_FS_IN        160000
+#define LORA_FS_IN        200000
 #define LORA_MAX_PAYLOAD  255
 
 typedef struct {
