@@ -22,6 +22,8 @@ static const struct { uint8_t reg; uint16_t val; } STOCK_INIT[] = {
     { 44, 0x033 },  /* inputs: L/R differential mic pins -> PGA (Q=L, I=R) */
     { 45, 0x180 },  /* L PGA -12 dB, update, zero-cross */
     { 46, 0x180 },  /* R PGA */
+    { 47, 0x000 },  /* Boost */
+    { 48, 0x000 },  /* Boost */
     { 65, 0x114 },  /* vendor register (stock value) */
     { 52, 0x180 },  /* HP L vol min (ramped up below) */
     { 53, 0x180 },
