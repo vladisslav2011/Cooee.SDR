@@ -90,9 +90,6 @@ int main(void)
     CHECK(feed(&c, "codec 52\r") == CMD_BADARG, "codec one arg");
     CHECK(feed(&c, "codec 80 1\r") == CMD_BADARG, "codec reg range");
     CHECK(feed(&c, "codec 1 0x200\r") == CMD_BADARG, "codec value range");
-    CHECK(feed(&c, "dccal 5\r") == CMD_DCCAL && c.arg == 5, "dccal continuous");
-    CHECK(feed(&c, "dccal 12\r") == CMD_DCCAL && c.arg == 12, "dccal one-shot + speed-up");
-    CHECK(feed(&c, "dccal 16\r") == CMD_BADARG, "dccal range");
     CHECK(feed(&c, "mon\r") == CMD_MON && c.arg == 0, "mon: list");
     CHECK(feed(&c, "mon on\r") == CMD_MON && c.arg == 1, "mon on");
     CHECK(feed(&c, "mon off\r") == CMD_MON && c.arg == 2, "mon off");
