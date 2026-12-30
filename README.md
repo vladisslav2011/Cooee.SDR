@@ -148,11 +148,9 @@ on air. `docs/ROADMAP.md` has the full status.
   fades and keyed signals smear down the waterfall), and Sharp turns off the smoothing across
   frequency (that costs width: a carrier spreads over 3 columns). With high Averaging, Sharp
   keeps close signals apart; with low Averaging, Sharp off hides the grain.
-- MENU > Spectrum > DC reject (on by default) levels the scope at the tuner's frequency
-  (the LO): it fills the narrow dip (about +-150 Hz) that the tuner's DC calibration leaves
-  there, and removes a noise hump; a signal there still shows. In the 1x to 4x views; the
-  20, 10 and 5 kHz views show the dip as a thin dark line in WFM (the LO is at the dial
-  there). The scope only: the audio is unaffected.
+- MENU > Spectrum > DC reject (on by default) removes the tuner's noise hump at the
+  centre of the scope at 1x (the LO); a signal there still shows. The scope only: the
+  audio is unaffected.
 - MENU > Display > Theme (by DL8LDN): Dark teal (the Cooee colours, the default), Blue
   (black with blue accents and a yellow frequency), Amber, Light (for daylight) and Red night
   (red only, for night vision). A theme sets the colours of the screen, the scope and the spot
