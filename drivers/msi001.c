@@ -32,6 +32,7 @@ int msi001_words(uint32_t f, const msi001_gain_t *g, uint32_t w[5])
     w[0] = b->reg0;
     w[1] = 1u | ((uint32_t)(59u - ifg) << 4)
               | ((g && g->mixer_reduce) ? (1u << 12) : 0)
+              | (1u << 14)
               | ((g && g->lna_reduce) ? (f < 60000000u ? 0xc00u : 0x2000u) : 0);   /* stock 0x08008668 */
     w[2] = 5u | ((thresh << 4) & 0xffffu) | 0x280000u;
     w[3] = 2u | ((frac << 4) & 0xffffu) | ((n << 16) & 0x3f0000u) | b->reg2_extra;
@@ -70,7 +71,7 @@ uint32_t msi001_dccal_bits(void) { return s_dccal; }
 void msi001_init(void)
 {
     static const uint32_t init[] = { 0x063000, 0x014001, 0x201982, 0x000003, 0x000004,
-                                     0x000205, 0x1f4286, 0x023e10, 0x014001 };
+                                     0x000205, 0x2001f6, 0x023e10, 0x014001 };
     for (unsigned i = 0; i < sizeof init / sizeof init[0]; ++i) msi001_write24(init[i]);
     s_valid = false;
 }
