@@ -2278,11 +2278,11 @@ static int rv_wrap(char (*out)[40], int n, const char *lead, const char *t, int 
 }
 static void draw_rds_view(bool all)
 {
-    static uint32_t cst_at;
+    static uint32_t cst_at, stats_at;
     enum { NL = 13, NS = 5 };
     static char shown[NL + NS][40];
     if (all) { gfx_fill(CX, MAP_Y, CW, MAP_H, BG); memset(shown, 0xff, sizeof shown); cst_at = ST->now_ms - 1000u; }
-    if (ST->now_ms - cst_at >= 250u) { cst_at = ST->now_ms; draw_rds_cst(); }
+    if (ST->now_ms - cst_at >= 50u) { cst_at = ST->now_ms; draw_rds_cst();}
 
     const rds_t *r = s_rds;
     const bool sync = rds_synced(r) != 0;
@@ -2329,16 +2329,20 @@ static void draw_rds_view(bool all)
     /* under the constellation: the link */
     const float hz = r->cfreq * 1187.5f / (2.0f * 3.14159265f);   /* rad a bit at 1187.5 bit/s */
     const int bad = __builtin_popcount(r->bad_hist);
-    snprintf(ln[NL + 0], 40, "lock %3d %%", (int)lrintf(r->quality * 100.0f));
-    snprintf(ln[NL + 1], 40, "offset %+.1f Hz", (double)hz);
-    snprintf(ln[NL + 2], 40, "BLER %3d %%", bad * 100 / 32);
-    snprintf(ln[NL + 3], 40, "groups %lu", (unsigned long)r->groups);
-    snprintf(ln[NL + 4], 40, "repaired %lu", (unsigned long)r->blocks_fixed);
-    for (int i = 0; i < NL + NS; ++i) {
-        if (!all && !strcmp(ln[i], shown[i])) continue;
-        memcpy(shown[i], ln[i], 40);
-        if (i < NL) gfx_text_field(RV_TX, MAP_Y + 4 + i * RV_LH, &font_tiny, ln[i], RV_CELLS, col[i], BG);
-        else gfx_text_field(RV_X, RV_Y + RV_S + 4 + (i - NL) * RV_LH, &font_tiny, ln[i], (RV_S + 8) / 7, DIM, BG);
+    if (ST->now_ms - stats_at >= 250u)
+    {
+        stats_at = ST->now_ms;
+        snprintf(ln[NL + 0], 40, "lock %3d %%", (int)lrintf(r->quality * 100.0f));
+        snprintf(ln[NL + 1], 40, "offset %+.1f Hz", (double)hz);
+        snprintf(ln[NL + 2], 40, "BLER %3d %%", bad * 100 / 32);
+        snprintf(ln[NL + 3], 40, "groups %lu", (unsigned long)r->groups);
+        snprintf(ln[NL + 4], 40, "repaired %lu", (unsigned long)r->blocks_fixed);
+        for (int i = 0; i < NL + NS; ++i) {
+            if (!all && !strcmp(ln[i], shown[i])) continue;
+            memcpy(shown[i], ln[i], 40);
+            if (i < NL) gfx_text_field(RV_TX, MAP_Y + 4 + i * RV_LH, &font_tiny, ln[i], RV_CELLS, col[i], BG);
+            else gfx_text_field(RV_X, RV_Y + RV_S + 4 + (i - NL) * RV_LH, &font_tiny, ln[i], (RV_S + 8) / 7, DIM, BG);
+        }
     }
 }
 
