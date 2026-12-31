@@ -170,7 +170,7 @@ void settings_sanitize(settings_t *s)
     if (s->anf_mode > 2) s->anf_mode = 0;
     if (s->touch_filter > 3) s->touch_filter = 1;
     if (s->man_gain < -60 || s->man_gain > 60) s->man_gain = 20;
-    if (s->sam_sb > 2) s->sam_sb = 0;
+    if (s->sam_sb > 3) s->sam_sb = 0;
     if (s->ism_bw > 2) s->ism_bw = 1;
     if (s->scope_flip > 1) s->scope_flip = 0;
     if (s->stn_mode > STN_ALL) s->stn_mode = STN_HEARD;

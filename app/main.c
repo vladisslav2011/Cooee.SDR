@@ -295,7 +295,7 @@ void app_sai_block(const int16_t *iq, int16_t *out, uint32_t frames)
     if (s_ap_pending) { audio_proc_config(&s_ap, &s_ap_cfg); s_ap_pending = false; }
     nb_process_iq16(&s_nb, (int16_t *)iq, frames);   /* in place on our own DMA buffer (half not in use by DMA) */
     /* WFM stereo: L in audio[], R in right[] (both = mono until the pilot locks) */
-    const bool stereo = s_rx.m.mode == RX_MODE_WFM && s_rx.stereo_on;
+    const bool stereo = (s_rx.m.mode == RX_MODE_WFM || s_rx.m.mode == RX_MODE_ISB) && s_rx.stereo_on;
     size_t n = rx_process_stereo(&s_rx, iq, frames, audio, stereo ? right : NULL, sizeof audio / sizeof audio[0]);
     float mono[SAI_FRAMES / RX_DECIM + 4];
     if (stereo) for (size_t i = 0; i < n; ++i) mono[i] = 0.5f * (audio[i] + right[i]);
@@ -382,7 +382,7 @@ static rx_mode_t rx_mode_for(int dm)
     case DM_CW:  return RX_MODE_CW;
     case DM_NFM: return RX_MODE_NFM;
     case DM_WFM: return RX_MODE_WFM;
-    case DM_SAM: return s_set.sam_sb == 1 ? RX_MODE_SAMU : s_set.sam_sb == 2 ? RX_MODE_SAML : RX_MODE_SAM;
+    case DM_SAM: return s_set.sam_sb == 1 ? RX_MODE_SAMU : s_set.sam_sb == 2 ? RX_MODE_SAML : s_set.sam_sb == 3 ? RX_MODE_ISB : RX_MODE_SAM;
     default:     return RX_MODE_AM;
     }
 }

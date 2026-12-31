@@ -53,6 +53,7 @@ typedef enum {
     RX_MODE_SAM,        /* synchronous AM, both sidebands: passband +-bw_hi        */
     RX_MODE_SAMU,       /* synchronous AM, upper sideband: bw_lo..bw_hi           */
     RX_MODE_SAML,       /* synchronous AM, lower sideband: -bw_hi..-bw_lo         */
+    RX_MODE_ISB,        /* synchronous AM, both sidebands, stereo: passband +-bw_hi */
     RX_MODE_NFM,        /* narrow FM: channel +-bw_hi, audio high-pass at bw_lo   */
     RX_MODE_WFM,        /* broadcast FM, mono/stereo + RDS; bw ignored            */
     RX_MODE_COUNT

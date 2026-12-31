@@ -78,7 +78,7 @@ typedef enum { V_MAIN = 0, V_SETUP, V_DSP, V_MODE, V_BAND, V_CLOCK, V_KEYPAD, V_
 
 static settings_t  *S;
 static const char *ui_am_name(void) { return S->am_bc ? "AM BC" : "AM"; }   /* the two AM presets */
-const char *ui_sam_name(int sb) { return sb == 1 ? "SAM-U" : sb == 2 ? "SAM-L" : "SAM"; }
+const char *ui_sam_name(int sb) { return sb == 1 ? "SAM-U" : sb == 2 ? "SAM-L" : sb == 3 ? "ISB" : "SAM"; }
 static const char *mode_name_now(int m) { return m == DM_AM ? ui_am_name() : m == DM_SAM ? ui_sam_name(S->sam_sb) : ui_mode_name(m); }
 /* M17 is a tile on the MODE screen: NFM with the M17 receiver (settings_m17_rule) */
 static bool m17_on(void) { return S->mode == DM_NFM && S->decoder == DEC_M17; }
@@ -659,7 +659,7 @@ static ui_action_t tap_mode(int x, int y)
         if (m == MT_M17) { S->mode = DM_NFM; S->decoder = DEC_M17; to_main(); return a; }
         if (S->decoder == DEC_M17) S->decoder = DEC_OFF;               /* another mode leaves M17 */
         if (m == DM_AM && S->mode == DM_AM) settings_am_toggle(S);   /* AM <-> AM BC */
-        if (m == DM_SAM && S->mode == DM_SAM) S->sam_sb = (uint8_t)((S->sam_sb + 1) % 3);   /* SAM -> SAM-U -> SAM-L */
+        if (m == DM_SAM && S->mode == DM_SAM) S->sam_sb = (uint8_t)((S->sam_sb + 1) % 4);   /* SAM -> SAM-U -> SAM-L -> ISB*/
         S->mode = (uint8_t)m;
         to_main();
         return a;
@@ -2144,6 +2144,8 @@ static void draw_info(void)
     gfx_text(CX + 4, CONT_Y + 1, &font_tiny, z, FG, BG);
     int x = CX + 4 + tiny_w(z) + 10;
     if (dec[0]) { gfx_text(x, CONT_Y + 1, &font_tiny, dec, ST->decoder_busy ? FG : ACC, BG); x += tiny_w(dec) + 10; }
+    if (S->mode == DM_SAM && S->sam_sb == 3 && S->wfm_stereo) // RX_MODE_ISB is stereo too
+        gfx_text(x, CONT_Y + 1, &font_tiny, "STEREO", ACC, BG);
     if (S->mode == DM_WFM)
     {
         gfx_text(x, CONT_Y + 1, &font_tiny, ST->stereo?"STEREO":" MONO ", ACC, BG);

@@ -108,7 +108,7 @@ static float clampf(float x, float lo, float hi) { return x < lo ? lo : x > hi ?
 static void clamp_edges(rx_mode_t mode, float *lo, float *hi)
 {
     switch (mode) {
-    case RX_MODE_USB: case RX_MODE_CW: case RX_MODE_LSB: case RX_MODE_SAMU: case RX_MODE_SAML:
+    case RX_MODE_USB: case RX_MODE_CW: case RX_MODE_LSB: case RX_MODE_SAMU: case RX_MODE_SAML: case RX_MODE_ISB:
         *lo = clampf(*lo, 0.0f, 4900.0f); *hi = clampf(*hi, *lo + 50.0f, 5000.0f); break;
     case RX_MODE_AM: case RX_MODE_SAM:
         /* 6 kHz: the decimators and the audio interpolator are within 1 dB there, and
@@ -142,12 +142,12 @@ void rx_design_mode(rx_modecfg_t *m, rx_mode_t mode, float lo, float hi)
     m->out_gain = 1.0f;
     switch (mode) {
     case RX_MODE_USB: case RX_MODE_CW: case RX_MODE_LSB:
-    case RX_MODE_SAMU: case RX_MODE_SAML: {
+    case RX_MODE_SAMU: case RX_MODE_SAML: case RX_MODE_ISB: {
         clamp_edges(mode, &lo, &hi);
         double c = (lo + hi) * 0.5;
         if (mode == RX_MODE_LSB || mode == RX_MODE_SAML) c = -c;
         design_bandpass(m, RX_FS_OUT, c, (hi - lo) * 0.5, 150.0);
-        if (mode == RX_MODE_SAMU || mode == RX_MODE_SAML) m->out_gain = 2.0f;  /* one sideband = half */
+        if (mode == RX_MODE_SAMU || mode == RX_MODE_SAML || RX_MODE_ISB) m->out_gain = 2.0f;  /* one sideband = half */
         break;
     }
     case RX_MODE_AM: case RX_MODE_SAM:
@@ -261,7 +261,7 @@ void rx_set_deemphasis(rx_t *rx, float tau_us)
 int rx_sam_locked(const rx_t *rx)
 {
     rx_mode_t m = rx->m.mode;
-    return (m == RX_MODE_SAM || m == RX_MODE_SAMU || m == RX_MODE_SAML) && rx->sam_lock > 0.9f;
+    return (m == RX_MODE_SAM || m == RX_MODE_SAMU || m == RX_MODE_SAML || m == RX_MODE_ISB) && rx->sam_lock > 0.9f;
 }
 
 float rx_sam_offset_hz(const rx_t *rx) { return rx->sam_freq * (float)(RX_FS_OUT / (2.0 * M_PI)); }
@@ -315,6 +315,14 @@ static inline float fir_re(const rx_modecfg_t *m, const rx_cf32 *w)
     return acc;
 }
 
+/* Re{h * x} over n taps */
+static inline float fir_re_i(const rx_modecfg_t *m, const rx_cf32 *w)
+{
+    float acc = 0.0f;
+    for (int k = 0; k < m->ntaps; ++k) acc += m->hr[k] * w[k].im - m->hi[k] * w[k].re;
+    return acc;
+}
+
 /* SAM: carrier PLL on the 16 kHz baseband; returns the de-rotated sample. */
 static inline rx_cf32 sam_track(rx_t *rx, rx_cf32 x)
 {
@@ -340,6 +348,8 @@ static inline rx_cf32 sam_track(rx_t *rx, rx_cf32 x)
     return y;
 }
 
+static float dsb_left = 0.f; // TODO: fix this hack
+
 /* One 16 kHz complex baseband sample -> audio (narrow modes except NFM). */
 static inline float demod16(rx_t *rx, rx_cf32 x)
 {
@@ -358,10 +368,22 @@ static inline float demod16(rx_t *rx, rx_cf32 x)
         rx->am_dc += 0.0005f * (env - rx->am_dc);              /* ~1.3 Hz carrier tracker */
         return env - rx->am_dc;
     }
+    case RX_MODE_ISB: {
+        rx->lvl_acc += x.re * x.re + x.im * x.im; rx->lvl_n++;
+        rx_cf32 y = sam_track(rx, x);
+        const rx_cf32 * p = fh_push(rx, y);
+        float a = fir_re(m, p);
+        float b = fir_re_i(m, p);
+        rx->am_dc += 0.0005f * ((a + b) * 0.5 - rx->am_dc);
+        b -= rx->am_dc;
+        dsb_left = b;
+        return a - rx->am_dc;
+    }
     case RX_MODE_SAM: case RX_MODE_SAMU: case RX_MODE_SAML: {
         rx->lvl_acc += x.re * x.re + x.im * x.im; rx->lvl_n++;
         rx_cf32 y = sam_track(rx, x);
-        float a = fir_re(m, fh_push(rx, y));
+        const rx_cf32 * p = fh_push(rx, y);
+        float a = fir_re(m, p);
         rx->am_dc += 0.0005f * (a - rx->am_dc);
         return a - rx->am_dc;
     }
@@ -372,6 +394,7 @@ static inline float demod16(rx_t *rx, rx_cf32 x)
     }
     }
 }
+
 
 /* NFM, one 32 kHz sample; returns 1 with *a set when a 16 kHz sample is ready. */
 static inline int nfm32(rx_t *rx, rx_cf32 x, float *a)
@@ -534,7 +557,15 @@ size_t rx_process_stereo(rx_t *rx, const int16_t *lr, size_t frames, float *left
                 rx->d2_phase = 0;
                 a = demod16(rx, fir_cplx_real(&rx->d2[rx->d2_pos], DEC2, DEC2_TAPS));
             }
-            al = ar = audio_post(rx, nc, a);
+            if (mode == RX_MODE_ISB)
+            {
+                if (!right) al = ar = 0.5f * (a + dsb_left);
+                else{
+                    ar = a;
+                    al = dsb_left;
+                }
+            }else
+                al = ar = audio_post(rx, nc, a);
         }
         if (out < cap) {
             left[out] = al;
