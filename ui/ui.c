@@ -2935,8 +2935,8 @@ static void draw_nav(void)
  * cycles) and the settings-saved dot. */
 #define KB_X   (RAIL_X + 4)
 #define KB_W   44
-#define KB1_Y  70
-#define KB2_Y  176
+#define KB2_Y  70
+#define KB1_Y  176
 #define KB_H   44
 bool ui_batt_volts_shown(void)
 {
