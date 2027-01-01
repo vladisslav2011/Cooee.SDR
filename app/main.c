@@ -89,7 +89,7 @@
 #include "semphr.h"
 #include "msg_ring.h"
 
-#define SPLASH_MS 2000u                   /* "Cooee SDR" splash at boot and on wake */
+#define SPLASH_MS 200u                   /* "Cooee SDR" splash at boot and on wake */
 
 #ifndef FW_GIT_REV
 #define FW_GIT_REV "unknown"
