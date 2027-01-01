@@ -116,7 +116,6 @@ static int      s_mx, s_my;                  /* where the drag was at the last m
 #define DRAG_PX       8                      /* a move this far is a drag, not a tap */
 #define LONG_MS       800u                   /* long press: rail buttons, memories */
 #define LONG_SPEC_MS  800u                   /* long press on the spectrum / waterfall: zoom */
-#define BATT_SHOW_MS  2000u                  /* battery tapped: voltage shown this long */
 static uint8_t s_batt_v;                    /* show the voltage (0 = no) */
 
 /* draw cache: last text drawn per element */
