@@ -63,11 +63,10 @@ typedef struct {
     uint16_t pi;
     uint8_t  pty, tp, ta, ms;
     char     ps[9];                               /* last complete PS, NUL terminated */
-    char     ps_buf[9]; uint8_t ps_mask;
+    char     ps_buf[9];
     uint8_t  ps_conf;                             /* PS segments confirmed: received clean, or twice alike when a bit had to be repaired */
     char     rt[65];                              /* last complete RadioText */
-    char     rt_buf[65]; uint32_t rt_mask; int rt_ab, rt_len;
-    uint32_t rt_conf;                             /* the same for RadioText segments */
+    char     rt_buf[65]; int rt_ab, rt_len;
     uint32_t grp_seen;                            /* bit 2 * type + B: group types seen (bit 0 = 0A, 5 = 2B) */
     uint8_t  af[RDS_AF_MAX], af_n, af_lf;         /* AF codes 1..204 (87.5 + 0.1 * code MHz), in arrival order; af_lf: skip an LF/MF code */
     uint32_t groups, blocks_ok, blocks_bad, blocks_fixed, seq;   /* blocks_fixed: C/D blocks saved by the 1-bit repair (also counted in blocks_ok) */

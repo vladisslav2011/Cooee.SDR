@@ -2193,7 +2193,7 @@ static void draw_info(void)
     const int se = stn_tuned();
     char sn[40] = "";
     if (se >= 0) snprintf(sn, sizeof sn, "%s%s", stn_name(se), stn_old(ST->utc_ms) ? " (old list)" : "");
-    snprintf(b, sizeof b, "%s|%s|%d|%.8s|%d%d%d%d%d%d|%.30s", z, dec, S->mode == DM_WFM && ST->stereo, S->mode == DM_WFM ? ST->rds_ps : "", md, s_map_view, ss, rs, rds_layout(), cs, sn);
+    snprintf(b, sizeof b, "%s|%s|%d|%.8s|%u%d%d%d%d%d%d|%.30s", z, dec, S->mode == DM_WFM && ST->stereo, S->mode == DM_WFM ? ST->rds_ps : "", S->mode == DM_WFM && s_rds ? s_rds->pi : 0x10000u, md, s_map_view, ss, rs, rds_layout(), cs, sn);
     if (!changed(E_INFO, b)) return;
     gfx_fill(CX, CONT_Y, CW, INFO_H, BG);
     gfx_text(CX + 4, CONT_Y + 1, &font_tiny, z, FG, BG);
@@ -2201,8 +2201,14 @@ static void draw_info(void)
     if (dec[0]) { gfx_text(x, CONT_Y + 1, &font_tiny, dec, ST->decoder_busy ? FG : ACC, BG); x += tiny_w(dec) + 10; }
     if (S->mode == DM_SAM && S->sam_sb == 3 && S->wfm_stereo) // RX_MODE_ISB is stereo too
         gfx_text(x, CONT_Y + 1, &font_tiny, "STEREO", ACC, BG);
-    if (S->mode == DM_WFM && ST->stereo) { gfx_text(x, CONT_Y + 1, &font_tiny, "STEREO", ACC, BG); x += tiny_w("STEREO") + 10; }
-    if (S->mode == DM_WFM && ST->rds_ps[0]) gfx_text(x, CONT_Y + 1, &font_tiny, ST->rds_ps, AMBER, BG);
+    if (S->mode == DM_WFM) { gfx_text(x, CONT_Y + 1, &font_tiny, ST->stereo ? "STEREO" : " MONO ", ACC, BG); x += tiny_w("STEREO") + 10; }
+    if (S->mode == DM_WFM && !rds_layout())
+    {
+        snprintf(b, sizeof b,"%04x",s_rds->pi);
+        gfx_text(x, CONT_Y + 1, &font_tiny, b, rds_synced(s_rds) ? FG : DIM , BG);
+        x += tiny_w("8888") + 10;
+        if (ST->rds_ps[0]) gfx_text(x, CONT_Y + 1, &font_tiny, ST->rds_ps, rds_synced(s_rds) ? AMBER : DIM, BG);
+    }
     if (sn[0]) {                                         /* the schedule's name, as far as there is room */
         int right = CX1 - 4 - (md ? view_switch_w() + 8 : 0) - (ss ? tiny_w(scope_sw_name()) + 16 : 0) - (rs ? tiny_w(rds_sw_name()) + 16 : 0) - (cs ? tiny_w("CHART") + 16 : 0);
         int room = (right - x) / 7;
